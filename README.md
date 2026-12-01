@@ -45,10 +45,10 @@ export default defineNuxtConfig({
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/kit": "^4.0.0",          // 必要：modules/ 由 jiti 以 CJS require.resolve 載入
-    "@nuxtjs/i18n": "^10.6.0",
+    "@nuxtjs/i18n": "^10.7.0",
     "@pinia/nuxt": "^1.0.0",
     "@vueuse/nuxt": "^14.4.0",
-    "nuxt": "^4.7.0",
+    "nuxt": "^4.7.1",
     "typescript": "^6.0.0",
     "unplugin-icons": "^23.0.0",
     "unplugin-vue-components": "^32.0.0"
