@@ -35,5 +35,5 @@ Cupertino 主題的 Select 選項面板與日期／時間選擇器面板改為�
 
 | 頁面 | 日期 | 版本 | 變動 | Issue | PR |
 |---|---|---|---|---|---|
-| `features/components/SelectV2.md` | 2026-12-24 | 4.7.1.2 | Cupertino 選單與選擇器面板改為毛玻璃 | [#98](https://github.com/KNightING/camelot-nuxt-layer/issues/98) | — |
-| `features/composables/useCamelotPickerTheme.md` | 2026-12-24 | 4.7.1.2 | Cupertino 選單與選擇器面板改為毛玻璃 | [#98](https://github.com/KNightING/camelot-nuxt-layer/issues/98) | — |
+| `features/components/SelectV2.md` | 2026-12-24 | 4.7.1.2 | Cupertino 選單與選擇器面板改為毛玻璃 | [#98](https://github.com/KNightING/camelot-nuxt-layer/issues/98) | [PR #99](https://github.com/KNightING/camelot-nuxt-layer/pull/99) |
+| `features/composables/useCamelotPickerTheme.md` | 2026-12-24 | 4.7.1.2 | Cupertino 選單與選擇器面板改為毛玻璃 | [#98](https://github.com/KNightING/camelot-nuxt-layer/issues/98) | [PR #99](https://github.com/KNightING/camelot-nuxt-layer/pull/99) |
