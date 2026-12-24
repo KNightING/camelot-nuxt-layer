@@ -34,4 +34,4 @@
 
 | 頁面 | 日期 | 版本 | 變動 | Issue | PR |
 |---|---|---|---|---|---|
-| `environment.md` | 2026-12-25 | 4.7.1.3 | 全站文字優先使用載入的 Noto Sans TC | [#101](https://github.com/KNightING/camelot-nuxt-layer/issues/101) | — |
+| `environment.md` | 2026-12-25 | 4.7.1.3 | 全站文字優先使用載入的 Noto Sans TC | [#101](https://github.com/KNightING/camelot-nuxt-layer/issues/101) | [PR #102](https://github.com/KNightING/camelot-nuxt-layer/pull/102) |
