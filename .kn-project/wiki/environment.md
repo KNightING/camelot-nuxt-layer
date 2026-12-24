@@ -14,7 +14,7 @@ Camelot Nuxt Layer 的設定全部走 Nuxt runtimeConfig：Layer 的 Nuxt 設定
 |---|---|---|---|
 | `tappay.addScript` | 在 head 注入 TapPay SDK 5.17.0 的 script | 預設 `false`：不載入 TapPay，信用卡支付無法使用 | `true` |
 | `googlePay.addScript` | 在 head 注入 Google Pay JS SDK 的 script | 預設 `false`：Google Pay 無法使用 | `true` |
-| `googleFont.disabled` | 停用 Noto Sans TC 的 Google 字型 preconnect 與樣式表 | 預設 `false`：會載入 Google 字型 | `true` |
+| `googleFont.disabled` | 停用 Noto Sans TC 的 Google 字型 preconnect 與樣式表 | 預設 `false`：會載入 Google 字型，全站文字以它優先；設為 `true` 時不連 Google，退回裝置字型 | `true` |
 
 來源：1. [nuxt.config.ts](../../nuxt.config.ts)　2. [tappay.ts](../../modules/tappay.ts)　3. [googleFont.ts](../../modules/googleFont.ts)
 
