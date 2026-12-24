@@ -23,7 +23,33 @@ Camelot Nuxt Layer 的設定全部走 Nuxt runtimeConfig：Layer 的 Nuxt 設定
 | 變數 | 用途 | 缺省影響 | 範例 |
 |---|---|---|---|
 | `NUXT_SECURITY_PLUGIN_ENABLED` | 啟用伺服器端安全性插件，設定 CSP 與安全 HTTP 標頭 | 預設 `true`；設為 `false` 時不送任何 CSP 或安全標頭，建議只在開發或 playground 關閉 | `false` |
-| `NUXT_SECURITY_PLUGIN_USE_NONCE` | 每個請求產生隨機 nonce，注入 script、style、link 標籤 | 預設 `true`；關閉時 script-src 不帶 nonce 與 strict-dynamic，只剩 self 與 unsafe-inline | `true` |
+| `NUXT_SECURITY_PLUGIN_USE_NONCE` | 每個請求產生隨機 nonce，注入 script、style、link 標籤 | 預設 `true`；關閉時 script-src 不帶 nonce 與 strict-dynamic，只剩 self、unsafe-inline 與 wasm-unsafe-eval | `true` |
+
+來源：1. [nuxt.config.ts](../../nuxt.config.ts)　2. [securityPlugin.ts](../../server/plugins/securityPlugin.ts)
+
+### 安全標頭
+
+`securityPlugin` 底下的三個設定控制 CSP 以外的安全標頭，由消費端覆寫。
+
+| 設定鍵 | 對應標頭 | 預設值 | 消費端怎麼調整 |
+|---|---|---|---|
+| `permissionsPolicy` | Permissions-Policy | 相機、麥克風、定位全關 | 每項瀏覽器功能一個來源陣列；空陣列為全關，可增加其他功能名稱 |
+| `crossOriginOpenerPolicy` | Cross-Origin-Opener-Policy | `same-origin-allow-popups` | 填其他值覆寫；空字串為不送 |
+| `crossOriginResourcePolicy` | Cross-Origin-Resource-Policy | `same-origin` | 填其他值覆寫；空字串為不送 |
+
+`permissionsPolicy` 的來源填 `self`（本站）、`*`（全部）或網址。只開放本站使用相機的寫法：
+
+```ts
+runtimeConfig: {
+  securityPlugin: {
+    permissionsPolicy: { camera: ['self'] },
+  },
+}
+```
+
+`crossOriginOpenerPolicy` 設為 `same-origin` 會切斷 Google Pay 等跨站彈窗。本站若是被外站以彈窗開啟，預設值也會切斷兩邊的連結，需改為空字串。
+
+插件啟用時一律移除 X-Powered-By 標頭。
 
 來源：1. [nuxt.config.ts](../../nuxt.config.ts)　2. [securityPlugin.ts](../../server/plugins/securityPlugin.ts)
 
@@ -35,17 +61,23 @@ Camelot Nuxt Layer 的設定全部走 Nuxt runtimeConfig：Layer 的 Nuxt 設定
 
 | 設定鍵 | 對應指令 | 基底來源 |
 |---|---|---|
+| `baseUri` | base-uri | self |
 | `connect` | connect-src | self |
 | `font` | font-src | self、data、fonts.gstatic.com 的 http 與 https |
+| `formAction` | form-action | self |
 | `frame` | frame-src | self、unsafe-inline |
 | `frameAncestors` | frame-ancestors | self |
 | `img` | img-src | self、data |
 | `manifest` | manifest-src | self |
 | `media` | media-src | self |
 | `object` | object-src | self |
-| `script` | script-src | self、unsafe-inline；nonce 模式另加 nonce 與 strict-dynamic |
+| `script` | script-src | self、unsafe-inline、wasm-unsafe-eval；nonce 模式另加 nonce 與 strict-dynamic |
 | `style` | style-src | self、fonts.googleapis.com、unsafe-inline |
-| `worker` | worker-src | self、unsafe-inline、wasm-unsafe-eval、blob |
+| `worker` | worker-src | self、unsafe-inline、blob |
+
+表單要送往外站（例如金流付款頁）時，把該網域加進 `formAction`，否則瀏覽器會擋下。
+
+wasm-unsafe-eval 只在 script-src 有效，頁面與 worker 執行 WASM 都由它放行；JavaScript 的 eval 仍被擋。
 
 來源：1. [securityPlugin.ts](../../server/plugins/securityPlugin.ts)
 
