@@ -44,4 +44,4 @@ Node 升級修補 CVE-2026-143945（`JSON.parse()` 記憶體毀損，Critical，
 
 | 頁面 | 日期 | 版本 | 變動 | Issue | PR |
 |---|---|---|---|---|---|
-| `environment.md` | 2026-12-24 | 4.7.1.2 | 補齊安全標頭設定並更正 WASM 的 CSP 指令 | [#96](https://github.com/KNightING/camelot-nuxt-layer/issues/96) | — |
+| `environment.md` | 2026-12-24 | 4.7.1.2 | 補齊安全標頭設定並更正 WASM 的 CSP 指令 | [#96](https://github.com/KNightING/camelot-nuxt-layer/issues/96) | [PR #97](https://github.com/KNightING/camelot-nuxt-layer/pull/97) |
