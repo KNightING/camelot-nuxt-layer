@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-ARG NODE_VERSION=26.15.0-alpine
+ARG NODE_VERSION=26.15.1-alpine
 
 FROM node:${NODE_VERSION} AS base
 LABEL stage=build

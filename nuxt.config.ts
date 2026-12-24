@@ -117,7 +117,19 @@ export default defineNuxtConfig({
         style: [],
         worker: [],
         frameAncestors: [],
+        formAction: [],
+        baseUri: [],
       },
+      // 每項瀏覽器功能一個來源陣列：空陣列為全關，['self'] 為只開放本站；可自行增加其他功能名稱
+      permissionsPolicy: {
+        camera: [],
+        microphone: [],
+        geolocation: [],
+      },
+      // 空字串為不送。預設不用 same-origin：它會切斷 Google Pay 等跨站彈窗與本站的連結
+      crossOriginOpenerPolicy: 'same-origin-allow-popups',
+      // 空字串為不送
+      crossOriginResourcePolicy: 'same-origin',
     },
 
     public: {
