@@ -40,6 +40,7 @@
 4. 面板本身設定文字色，自訂插槽內容不必再指定。
 5. 選中與懸停樣式和 [CascadeMenu](./CascadeMenu.md) 共用同一組主題設定。
 6. 面板陰影畫在浮層外層，避免被面板的溢出裁切切成方形。
+7. Aqua 與 Cupertino 的面板是半透明底加背景模糊，其他主題沒有背景模糊。傳入 `optionsContainerClass` 會取代預設底色，要保留毛玻璃時需自帶半透明底色；Aqua 還要自帶模糊。
 
 來源：1. [SelectV2.vue](../../../../app/components/Camelot/SelectV2.vue)　2. [useCamelotMenuItemTheme.ts](../../../../app/composables/useCamelotMenuItemTheme.ts)
 
