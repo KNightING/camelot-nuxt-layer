@@ -20,7 +20,7 @@
 @theme {
   /* These values are added in addition to the defaults */
   /* https://tailwindcss.com/docs/v4-beta#namespace-reference */
-  --font-noto-sans-tc: "Noto Sans TC", "sans-serif";
+  --font-noto-sans-tc: "Noto Sans TC", sans-serif;
 
   /* --color-theme-primary: oklch(0.7 0.2 229.08); */
   /* --color-m3-primary: theme(--color-theme-primary); */
@@ -167,7 +167,7 @@
     margin: 0;
     padding: 0;
     min-height: 100dvh;
-    font-family: "Noto Sans CJK TC", "Noto Sans", "Noto Color Emoji", sans-serif, system-ui !important;
+    font-family: "Noto Sans TC", "Noto Sans CJK TC", "Noto Sans", "Noto Color Emoji", sans-serif, system-ui !important;
     font-optical-sizing: auto;
     font-style: normal;
   }
