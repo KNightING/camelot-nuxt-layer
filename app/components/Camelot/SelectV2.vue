@@ -168,7 +168,7 @@
           :class="[
             roleColorClass,
             optionsContainerClass || optionsSurfaceClass,
-            themeMode === 'cupertino' ? 'rounded-[12px] backdrop-blur-md' : '',
+            themeMode === 'cupertino' ? 'rounded-[12px] backdrop-blur-xl' : '',
             themeMode === 'aqua' ? 'padded-options rounded-aqua-panel p-1 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]!' : '',
             themeMode === 'tactile' ? 'padded-options rounded-tactile-panel p-1' : '',
             themeMode === 'scifi' ? 'scifi-options-panel bg-transparent border-none shadow-none!' : '',
@@ -443,6 +443,8 @@ const optionsSurfaceClass = computed(() => {
       return 'tactile-surface'
     case 'aqua':
       return 'aqua-glass'
+    case 'cupertino':
+      return 'bg-surface/70'
     default:
       return 'bg-surface'
   }

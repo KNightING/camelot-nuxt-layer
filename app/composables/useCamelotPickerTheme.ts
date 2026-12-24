@@ -47,7 +47,7 @@ export const useCamelotPickerTheme = () => {
       case 'scifi':
         return 'rounded-none border border-[color-mix(in_srgb,var(--color-primary)_40%,transparent)] bg-surface shadow-[0_0_20px_color-mix(in_srgb,var(--color-primary)_15%,transparent)]'
       case 'cupertino':
-        return 'bg-surface rounded-2xl'
+        return 'bg-surface/70 rounded-2xl backdrop-blur-xl'
       default:
         return 'bg-surface rounded-xl'
     }
