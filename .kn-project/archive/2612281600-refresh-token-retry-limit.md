@@ -37,4 +37,4 @@
 
 | 頁面 | 日期 | 版本 | 變動 | Issue | PR |
 |---|---|---|---|---|---|
-| `features/composables/useBaseApi.md` | 2026-12-28 | 4.7.1.4 | 修正 useFetch 系列的重試上限與刷新後重送 | [#106](https://github.com/KNightING/camelot-nuxt-layer/issues/106) | — |
+| `features/composables/useBaseApi.md` | 2026-12-28 | 4.7.1.4 | 修正 useFetch 系列的重試上限與刷新後重送 | [#106](https://github.com/KNightING/camelot-nuxt-layer/issues/106) | [PR #107](https://github.com/KNightING/camelot-nuxt-layer/pull/107) |
