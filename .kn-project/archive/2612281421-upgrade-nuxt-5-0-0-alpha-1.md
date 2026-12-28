@@ -58,8 +58,8 @@ Nuxt 4 寫入的 cookie 仍可讀回；安全標頭的內容與升級前相同�
 
 | 頁面 | 日期 | 版本 | 變動 | Issue | PR |
 |---|---|---|---|---|---|
-| `dev/layer-integration.md` | 2026-12-28 | 5.0.0.0 | 升級到 Nuxt 5.0.0-alpha.1 與 Nitro v3，CSP 改用內建功能 | [#104](https://github.com/KNightING/camelot-nuxt-layer/issues/104) | — |
-| `environment.md` | 2026-12-28 | 5.0.0.0 | 升級到 Nuxt 5.0.0-alpha.1 與 Nitro v3，CSP 改用內建功能 | [#104](https://github.com/KNightING/camelot-nuxt-layer/issues/104) | — |
-| `features/composables/useCookieProxy.md` | 2026-12-28 | 5.0.0.0 | 升級到 Nuxt 5.0.0-alpha.1 與 Nitro v3，CSP 改用內建功能 | [#104](https://github.com/KNightING/camelot-nuxt-layer/issues/104) | — |
-| `features/composables/useCurrentRoute.md` | 2026-12-28 | 5.0.0.0 | 升級到 Nuxt 5.0.0-alpha.1 與 Nitro v3，CSP 改用內建功能 | [#104](https://github.com/KNightING/camelot-nuxt-layer/issues/104) | — |
-| `platform/architecture.md` | 2026-12-28 | 5.0.0.0 | 升級到 Nuxt 5.0.0-alpha.1 與 Nitro v3，CSP 改用內建功能 | [#104](https://github.com/KNightING/camelot-nuxt-layer/issues/104) | — |
+| `dev/layer-integration.md` | 2026-12-28 | 5.0.0.0 | 升級到 Nuxt 5.0.0-alpha.1 與 Nitro v3，CSP 改用內建功能 | [#104](https://github.com/KNightING/camelot-nuxt-layer/issues/104) | [PR #105](https://github.com/KNightING/camelot-nuxt-layer/pull/105) |
+| `environment.md` | 2026-12-28 | 5.0.0.0 | 升級到 Nuxt 5.0.0-alpha.1 與 Nitro v3，CSP 改用內建功能 | [#104](https://github.com/KNightING/camelot-nuxt-layer/issues/104) | [PR #105](https://github.com/KNightING/camelot-nuxt-layer/pull/105) |
+| `features/composables/useCookieProxy.md` | 2026-12-28 | 5.0.0.0 | 升級到 Nuxt 5.0.0-alpha.1 與 Nitro v3，CSP 改用內建功能 | [#104](https://github.com/KNightING/camelot-nuxt-layer/issues/104) | [PR #105](https://github.com/KNightING/camelot-nuxt-layer/pull/105) |
+| `features/composables/useCurrentRoute.md` | 2026-12-28 | 5.0.0.0 | 升級到 Nuxt 5.0.0-alpha.1 與 Nitro v3，CSP 改用內建功能 | [#104](https://github.com/KNightING/camelot-nuxt-layer/issues/104) | [PR #105](https://github.com/KNightING/camelot-nuxt-layer/pull/105) |
+| `platform/architecture.md` | 2026-12-28 | 5.0.0.0 | 升級到 Nuxt 5.0.0-alpha.1 與 Nitro v3，CSP 改用內建功能 | [#104](https://github.com/KNightING/camelot-nuxt-layer/issues/104) | [PR #105](https://github.com/KNightING/camelot-nuxt-layer/pull/105) |
