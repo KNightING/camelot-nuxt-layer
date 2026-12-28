@@ -2,7 +2,7 @@
 
 ## Summary
 
-Camelot Nuxt Layer（套件名稱 `camelot-nuxt3-layer`）是以 Nuxt Layer 形式發佈的 UI 元件函式庫。消費端的 Nuxt 5 應用程式以 extends 繼承它，取得 Vue 3 元件、Composables、Nuxt 模組、伺服器外掛與 Tailwind CSS v4 主題。本頁說明 Layer 由哪些部分組成、各自提供什麼；逐一元件與 composable 的 API 見清單矩陣。
+Camelot Nuxt Layer（套件名稱 `camelot-nuxt-layer`）是以 Nuxt Layer 形式發佈的 UI 元件函式庫。消費端的 Nuxt 5 應用程式以 extends 繼承它，取得 Vue 3 元件、Composables、Nuxt 模組、伺服器外掛與 Tailwind CSS v4 主題。本頁說明 Layer 由哪些部分組成、各自提供什麼；逐一元件與 composable 的 API 見清單矩陣。
 
 ## 運作方式
 
@@ -10,7 +10,7 @@ Camelot Nuxt Layer（套件名稱 `camelot-nuxt3-layer`）是以 Nuxt Layer 形�
 
 | 項目 | 說明 |
 | :--- | :--- |
-| 套件名稱 | camelot-nuxt3-layer |
+| 套件名稱 | camelot-nuxt-layer |
 | 版本 | 以 package.json 為準 |
 | 框架 | Nuxt 5 + Nitro v3 + Vue 3 Composition API |
 | 樣式 | Tailwind CSS v4 |

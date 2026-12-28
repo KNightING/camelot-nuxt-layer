@@ -3,7 +3,7 @@
 ## Overview
 **Camelot Nuxt Layer** 是一個以 Nuxt Layer 形式封裝的 UI 元件函式庫，提供可複用的 Vue 3 元件、Composables、Pinia Stores 及 Nuxt 模組，供各類 Nuxt 5 應用程式作為 Base Layer 使用。
 
-**套件名稱**: `camelot-nuxt3-layer`（版本以 `../package.json` 為準，撰寫時為 `4.5.2.0`）
+**套件名稱**: `camelot-nuxt-layer`（版本以 `../package.json` 為準，撰寫時為 `4.5.2.0`）
 
 ---
 
