@@ -129,6 +129,14 @@ describe.each(Object.entries(consumers))('%s 的 refresh token', (_name, consume
   })
 })
 
+it('useFetch 系列沿用自訂的 $fetch', async () => {
+  const customFetch = vi.fn(async () => ({ custom: true }))
+  // 測試替身只實作呼叫簽章，不含 raw、create 等成員
+  const { api } = setup({ $fetch: customFetch as unknown as ApiFetchOptions['$fetch'] })
+  expect(await consumers.useBFetch(api)).toEqual({ custom: true })
+  expect(network).not.toHaveBeenCalled()
+})
+
 describe('請求標頭', () => {
   it('預設加上 JSON 與安全標頭', async () => {
     const { api } = setup()

@@ -65,7 +65,7 @@ type FetchAddon = {
 export const defineUseFetchAddon = <T>(addon: T) => addon
 
 /**
- * Nuxt `createUseFetch` 的測試替身：套用 addon 後立即送出請求，回傳可 await 的結果
+ * Nuxt `createUseFetch` 的測試替身：套用 addon，呼叫 refresh 才送出請求
  *
  * 只重現 addon 的合約（攔截器先整理成陣列、選項是複本），key、快取與 SSR 由實際 Nuxt 驗證
  */
