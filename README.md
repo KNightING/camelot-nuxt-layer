@@ -286,7 +286,7 @@ function example() {
 pnpm generate --drop-code=true
 ```
 
-參考 [ESBuild — Drop Labels](https://esbuild.github.io/api/#drop-labels)。
+參考 [Oxc — Drop Labels](https://oxc.rs/docs/guide/usage/minifier/dead-code-elimination#drop-labels)。
 
 ---
 
