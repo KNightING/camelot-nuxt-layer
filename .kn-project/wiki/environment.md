@@ -113,6 +113,8 @@ wasm-unsafe-eval 只在 script-src 有效，頁面與 worker 執行 WASM 都由�
 2. 消費端的 Nuxt 設定覆寫 Layer 預設值。
 3. 執行期的 `NUXT_` 環境變數覆寫前兩者；建置期讀取的支付、字型與 CSP 設定不受影響。
 
+`NUXT_APP_BASE_URL` 例外：只在建置時有效，且專案或 Layer 的 Nuxt 設定都不能指定 `app.baseURL`，否則會被忽略。Layer 因此不設這個值。要在啟動時決定，消費端須開啟 `experimental.runtimeBaseURL`。
+
 來源：1. [nuxt.config.ts](../../nuxt.config.ts)
 
 ## 環境差異

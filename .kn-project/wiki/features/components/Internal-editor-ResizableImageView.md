@@ -38,6 +38,10 @@ props 直接採用 Tiptap 的 NodeViewProps，由 NodeView 渲染器傳入，常
 
 來源：1. [ResizableImageView.vue](../../../../app/components/Camelot/Internal/editor/ResizableImageView.vue)
 
+### 拖曳搬移
+
+拖曳圖片可搬到內文其他位置。拖曳時的預覽圖與自動選取由 Tiptap 的 NodeViewWrapper 處理，它使用 Vue 的 Options API，所以 Layer 的 Nuxt 設定開啟 `vue.optionsApi`。
+
 ### 拖拉縮放
 
 圖片被選中時右下角出現縮放把手。
