@@ -45,13 +45,15 @@ Layer 自己的依賴宣告對消費端沒有約束力：它不是 peer dependen
 | 套件 | 被誰直接使用 | 缺少時的症狀 |
 | :--- | :--- | :--- |
 | `@tailwindcss/vite` | Layer 的 Nuxt 設定 | Layer 設定載入即失敗 |
-| `@nuxt/kit` | Layer 的三個自訂 Nuxt 模組 | 啟動立即中止，找不到該模組 |
+| `@nuxt/kit` | Layer 的四個自訂 Nuxt 模組 | 啟動立即中止，找不到該模組 |
 | `@tiptap` 系列：core、pm、starter-kit、vue-3、extension-image、extension-link、extension-placeholder | RichTextEditor | 使用 RichTextEditor 的頁面編譯時才報錯 |
 | `date-fns` | DateV2、DateRangeV2、TimeV2 與日曆 | 使用日期元件的頁面編譯時才報錯 |
 | `change-case` | 色彩 CSS 變數寫入器 | 引用時才報錯 |
 | `@iconify-json/material-symbols`、`@iconify-json/ic` | 元件內的 icons 虛擬模組，例如 Breadcrumb | 圖示解析失敗 |
 | `pinia`、`pinia-plugin-persistedstate` | Nuxt 模組清單與 usePiniaClear | Pinia 模組載入失敗 |
 | `@vueuse/core`、`@vueuse/nuxt`、`@vueuse/components`、`@vueuse/integrations` | composables 與元件 | 引用時才報錯 |
+| `giget`、`jiti` | Nuxt 下載並載入遠端 Layer 時使用 | 缺 giget 時建置中止；缺 jiti 時只有警告，但載入依賴別的套件帶入的副本 |
+| `nitro`、`vue`、`vue-router` | Nuxt 5 要求由專案自行宣告；安全性插件直接引用 nitro | 啟動或建置失敗 |
 | `nuxt`、`tailwindcss`、`unplugin-icons`、`unplugin-vue-components`、`@nuxtjs/i18n`、`@pinia/nuxt`、`@nuxt/eslint` | Layer Nuxt 設定的模組與 vite 外掛 | 啟動失敗 |
 
 具體版本以 Layer 的依賴宣告為準；README 的安裝章節有可直接複製的片段。
@@ -64,7 +66,7 @@ Layer 自己的依賴宣告對消費端沒有約束力：它不是 peer dependen
 
 | 類型 | 觸發時機 | 代表 |
 | :--- | :--- | :--- |
-| 立即中止 | Nuxt 啟動的模組解析階段 | `@nuxt/kit`、`@tailwindcss/vite` |
+| 立即中止 | Nuxt 啟動的模組解析階段 | `giget`、`@nuxt/kit`、`@tailwindcss/vite` |
 | 延遲失敗 | 用到該元件的頁面被編譯時才爆 | `@tiptap` 系列、`date-fns`、`@iconify-json` 系列 |
 | 只在消費端 type check 浮現 | 消費端跑 `nuxt typecheck` 時 | Layer 的 shared 目錄誤用 DOM 型別，見型別放置規則 |
 
@@ -74,13 +76,13 @@ Layer 自己的依賴宣告對消費端沒有約束力：它不是 peer dependen
 
 來源：1. [nuxt.config.ts](../../../nuxt.config.ts)
 
-### @nuxt/kit 為何是硬性中止點
+### 遠端載入需要的套件
 
-Layer 的自訂模組由 jiti 以 CJS 的 require.resolve 載入 @nuxt/kit，發生在 Nuxt 啟動的模組解析階段。
+Nuxt 5 以 Node 原生方式載入 TypeScript 設定，但 Node 不處理 node_modules 底下的 TypeScript 檔。遠端 Layer 正好被下載到那裡，所以消費端要裝 `jiti` 才能載入 Layer 的設定與模組。
 
-pnpm 的嚴格 node_modules 不提升傳遞依賴，消費端未直接宣告時解析不到，`pnpm dev` 立刻中止。
+下載本身由 `giget` 負責，Nuxt 5 不再附帶。
 
-Layer 自身的依賴宣告也沒有列 @nuxt/kit，只由 nuxt 傳遞取得，屬同一類脆弱性。
+Layer 的自訂模組直接引用 @nuxt/kit，發生在 Nuxt 啟動的模組解析階段。pnpm 的嚴格 node_modules 不提升傳遞依賴，消費端未直接宣告時解析不到，啟動立刻中止。
 
 來源：1. [buildHook.ts](../../../modules/buildHook.ts)　2. [echartModule.ts](../../../modules/echartModule.ts)　3. [tappay.ts](../../../modules/tappay.ts)　4. [package.json](../../../package.json)
 
@@ -88,7 +90,7 @@ Layer 自身的依賴宣告也沒有列 @nuxt/kit，只由 nuxt 傳遞取得，�
 
 ### shared 目錄不得依賴 DOM
 
-Nuxt 4 為 shared 目錄產生獨立的 TS project：target 為 ESNext、types 為空、不指定 lib。
+Nuxt 為 shared 目錄產生獨立的 TS project：target 為 ESNext、types 為空、不指定 lib。
 
 shared 同時被 client 與 Nitro server 匯入，所以刻意不假設有 DOM。
 

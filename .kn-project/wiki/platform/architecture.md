@@ -2,7 +2,7 @@
 
 ## Summary
 
-Camelot Nuxt Layer（套件名稱 `camelot-nuxt3-layer`）是以 Nuxt Layer 形式發佈的 UI 元件函式庫。消費端的 Nuxt 4 應用程式以 extends 繼承它，取得 Vue 3 元件、Composables、Nuxt 模組、伺服器外掛與 Tailwind CSS v4 主題。本頁說明 Layer 由哪些部分組成、各自提供什麼；逐一元件與 composable 的 API 見清單矩陣。
+Camelot Nuxt Layer（套件名稱 `camelot-nuxt3-layer`）是以 Nuxt Layer 形式發佈的 UI 元件函式庫。消費端的 Nuxt 5 應用程式以 extends 繼承它，取得 Vue 3 元件、Composables、Nuxt 模組、伺服器外掛與 Tailwind CSS v4 主題。本頁說明 Layer 由哪些部分組成、各自提供什麼；逐一元件與 composable 的 API 見清單矩陣。
 
 ## 運作方式
 
@@ -12,7 +12,7 @@ Camelot Nuxt Layer（套件名稱 `camelot-nuxt3-layer`）是以 Nuxt Layer 形�
 | :--- | :--- |
 | 套件名稱 | camelot-nuxt3-layer |
 | 版本 | 以 package.json 為準 |
-| 框架 | Nuxt 4 + Vue 3 Composition API |
+| 框架 | Nuxt 5 + Nitro v3 + Vue 3 Composition API |
 | 樣式 | Tailwind CSS v4 |
 | 狀態管理 | Pinia 與 pinia-plugin-persistedstate |
 | 多語系 | @nuxtjs/i18n；語系全部由消費端註冊，細節見 [i18n 語系系統](./i18n-locales.md) |
@@ -141,14 +141,15 @@ Layer 自帶的模組放在模組目錄，由 Nuxt 自動載入；開關讀 runt
 | googleFont | 🟢 | 注入 Noto Sans TC 的 Google Fonts 連結，可由 runtimeConfig 關閉 |
 | buildHook | 🟢 | 建置期 hook |
 | echartModule | 🟢 | 把 ECharts 相關套件加入 transpile |
+| nonPageCsp | 🟢 | 把 CSP 指令提供給安全性插件，補在非頁面回應上 |
 
-來源：1. [tappay.ts](../../../modules/tappay.ts)　2. [googleFont.ts](../../../modules/googleFont.ts)　3. [buildHook.ts](../../../modules/buildHook.ts)　4. [echartModule.ts](../../../modules/echartModule.ts)
+來源：1. [tappay.ts](../../../modules/tappay.ts)　2. [googleFont.ts](../../../modules/googleFont.ts)　3. [buildHook.ts](../../../modules/buildHook.ts)　4. [echartModule.ts](../../../modules/echartModule.ts)　5. [nonPageCsp.ts](../../../modules/nonPageCsp.ts)
 
 ### 伺服器功能
 
 | 項目 | 狀態 | 說明 |
 | :--- | :---: | :--- |
-| securityPlugin | 🟢 | 設定 CSP 與其他安全標頭，並為 script、style、link 注入 nonce |
+| securityPlugin | 🟢 | 設定 CSP 以外的安全標頭，並替非頁面回應補上 CSP；頁面的 CSP 與 nonce 由 Nuxt 內建功能負責 |
 | 版本端點 | 🟢 | 回傳 runtimeConfig 中的應用程式版本號 |
 | 健康檢查端點 | 🟢 | 回傳 OK |
 

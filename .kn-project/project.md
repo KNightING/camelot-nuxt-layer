@@ -1,14 +1,14 @@
 # Project: Camelot Nuxt Layer
 
 ## Overview
-**Camelot Nuxt Layer** 是一個以 Nuxt Layer 形式封裝的 UI 元件函式庫，提供可複用的 Vue 3 元件、Composables、Pinia Stores 及 Nuxt 模組，供各類 Nuxt 4 應用程式作為 Base Layer 使用。
+**Camelot Nuxt Layer** 是一個以 Nuxt Layer 形式封裝的 UI 元件函式庫，提供可複用的 Vue 3 元件、Composables、Pinia Stores 及 Nuxt 模組，供各類 Nuxt 5 應用程式作為 Base Layer 使用。
 
 **套件名稱**: `camelot-nuxt3-layer`（版本以 `../package.json` 為準，撰寫時為 `4.5.2.0`）
 
 ---
 
 ## Core Technologies
-- **框架**: Nuxt 4 + Vue 3 (Composition API, `<script setup>`)
+- **框架**: Nuxt 5（alpha）+ Nitro v3 + Vue 3 (Composition API, `<script setup>`)
 - **樣式**: Tailwind CSS v4 (主題定義於 `app/assets/css/tailwind.css`)
 - **狀態管理**: Pinia + pinia-plugin-persistedstate
 - **多語系**: @nuxtjs/i18n。Layer 的 `nuxt.config.ts` 宣告 `locales: []`，**語系全部由消費端註冊**（CLDR 代碼如 `zh-Hant-TW`、`zh-Hans-CN`），完整範例見 `.playground/i18n/`。Layer 目錄下的 `en` / `zh` 基底字典目前不會被註冊，詳見 [i18n wiki](./wiki/platform/i18n-locales.md)
@@ -50,8 +50,8 @@ camelot-nuxt-layer/
 | Internal Components | `app/components/Camelot/Internal/` | DateV2/DateRangeV2 共用日曆核心（Calendar）、Tree 遞迴節點（TreeNode）、Menu 遞迴項目（MenuItem） |
 | Composables | `app/composables/` | 40+ 個共用 Composables，涵蓋 API 封裝、路由管理、色彩主題、表單驗證、串流請求等 |
 | Theme Manager | `app/composables/useCamelotTheme` | 全域風格選擇的狀態管理（預設主題 = aqua） |
-| Nuxt Modules | `modules/` | `tappay`（條件注入 TapPay SDK）、`googleFont`（Noto Sans TC）、`buildHook`、`echartModule`（ECharts 整合） |
-| Server | `server/` | `securityPlugin`（CSP Headers、Nonce 注入、安全 HTTP 標頭）、`api/version`（`GET /api/version`） |
+| Nuxt Modules | `modules/` | `tappay`（條件注入 TapPay SDK）、`googleFont`（Noto Sans TC）、`buildHook`、`echartModule`（ECharts 整合）、`nonPageCsp`（非頁面回應的 CSP） |
+| Server | `server/` | `securityPlugin`（CSP 以外的安全 HTTP 標頭；CSP 與 nonce 由 Nuxt 內建 `csp` 負責）、`api/version`（`GET /api/version`） |
 
 ---
 

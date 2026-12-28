@@ -2,7 +2,7 @@
 
 ## Summary
 
-`useCurrentRoute()` 回傳 router 目前路由的當下值，用來避開 Nuxt 的 `useRoute()` 在部分情境沒有即時更新的問題。回傳的是一次性的路由物件，不是 ref，之後的導覽不會反映到已取得的值。
+`useCurrentRoute()` 回傳 router 目前路由的當下值。已淘汰，請改用 Nuxt 的 `useRoute()`；原本要避開的更新問題已由 Nuxt 修正。回傳的是一次性的路由物件，不是 ref，之後的導覽不會反映到已取得的值。
 
 ## 運作方式
 

@@ -1,6 +1,6 @@
 # Camelot Nuxt Layer
 
-以 **Nuxt 4 Layer** 形式封裝的 UI 元件函式庫，為多個專案提供統一的 UI 元件系統（Camelot UI）、Composables、狀態管理（Pinia）、多語系（i18n）與樣式核心（Tailwind CSS v4）。
+以 **Nuxt 5 Layer** 形式封裝的 UI 元件函式庫，為多個專案提供統一的 UI 元件系統（Camelot UI）、Composables、狀態管理（Pinia）、多語系（i18n）與樣式核心（Tailwind CSS v4）。
 
 > 套件名稱 `camelot-nuxt3-layer`。**版本、依賴版本一律以 [`package.json`](./package.json) 為準**，本文件不重複標示版本號。
 
@@ -8,8 +8,8 @@
 
 | 項目 | 內容 |
 | :--- | :--- |
-| 框架 | Nuxt 4 + Vue 3（Composition API、`<script setup>`） |
-| 執行環境 | Node.js `^22.22.3 \|\| ^24.15.0 \|\| >=26`（Nuxt 4.6 的要求） |
+| 框架 | Nuxt 5（alpha）+ Nitro v3 + Vue 3（Composition API、`<script setup>`） |
+| 執行環境 | Node.js `^22.22.0 \|\| ^24.15.0 \|\| >=26`（Nuxt 5 的要求） |
 | 樣式 | Tailwind CSS v4（主題定義於 `app/assets/css/tailwind.css`） |
 | 狀態管理 | Pinia + `pinia-plugin-persistedstate` |
 | 多語系 | `@nuxtjs/i18n`（Layer 提供 `en` / `zh` 語言層級基底） |
@@ -28,7 +28,8 @@
 ```ts
 export default defineNuxtConfig({
   extends: [
-    'github:KNightING/camelot-nuxt-layer', // GitHub 遠端來源
+    // Nuxt 5 版在 5.0.0.0 分支；不帶分支名會取得 main 的 Nuxt 4 版
+    'github:KNightING/camelot-nuxt-layer#5.0.0.0',
   ],
 })
 ```
@@ -44,44 +45,53 @@ export default defineNuxtConfig({
 {
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
-    "@nuxt/kit": "^4.0.0",          // 必要：modules/ 由 jiti 以 CJS require.resolve 載入
-    "@nuxtjs/i18n": "^10.7.0",
-    "@pinia/nuxt": "^1.0.0",
-    "@vueuse/nuxt": "^14.4.0",
-    "nuxt": "^4.7.1",
+    "@nuxt/kit": "5.0.0-alpha.1",   // 與 nuxt 同版
+    "@nuxtjs/i18n": "^10.8.0",
+    "@pinia/nuxt": "^1.0.4",
+    "@vueuse/nuxt": "^15.1.0",
+    "giget": "^3.3.0",              // 必要：下載 github: 來源的 Layer
+    "jiti": "^2.7.0",               // 必要：載入 Layer 的 .ts 設定與模組
+    "nitro": "3.0.26122300",        // 必要：Nuxt 5 不再附帶伺服器引擎
+    "nuxt": "5.0.0-alpha.1",
     "typescript": "^6.0.0",
-    "unplugin-icons": "^23.0.0",
-    "unplugin-vue-components": "^32.0.0"
+    "unplugin-icons": "^24.0.1",
+    "unplugin-vue-components": "^32.1.0"
   },
   "dependencies": {
     "@iconify-json/ic": "^1.2.4",
-    "@iconify-json/material-symbols": "^1.2.88",
-    "@tailwindcss/vite": "^4.3.0",  // 必要：Layer 的 nuxt.config.ts 直接 import
-    "@tiptap/core": "^3.30.0",
-    "@tiptap/extension-image": "^3.30.0",
-    "@tiptap/extension-link": "^3.30.0",
-    "@tiptap/extension-placeholder": "^3.30.0",
-    "@tiptap/pm": "^3.30.0",
-    "@tiptap/starter-kit": "^3.30.0",
-    "@tiptap/vue-3": "^3.30.0",
-    "@vueuse/components": "^14.4.0",
-    "@vueuse/core": "^14.4.0",
-    "@vueuse/integrations": "^14.4.0",
+    "@iconify-json/material-symbols": "^1.2.101",
+    "@tailwindcss/vite": "^4.3.5",  // 必要：Layer 的 nuxt.config.ts 直接 import
+    "@tiptap/core": "^3.35.1",
+    "@tiptap/extension-image": "^3.35.1",
+    "@tiptap/extension-link": "^3.35.1",
+    "@tiptap/extension-placeholder": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "@tiptap/vue-3": "^3.35.1",
+    "@vueuse/components": "^15.1.0",
+    "@vueuse/core": "^15.1.0",
+    "@vueuse/integrations": "^15.1.0",
     "change-case": "^5.4.4",
     "date-fns": "^4.4.0",
-    "pinia": "^4.0.0",
-    "pinia-plugin-persistedstate": "^4.7.0",
-    "tailwindcss": "^4.3.0"
+    "pinia": "^4.1.1",
+    "pinia-plugin-persistedstate": "^4.7.1",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.48",               // Nuxt 5 起由專案自行宣告
+    "vue-router": "^5.7.7"
   }
 }
 ```
+
+`nuxt`、`@nuxt/kit`、`nitro` 在 alpha 階段仍會有破壞性變更，請釘死版本，不要加 `^`。
 
 各套件的來源對照：
 
 | 套件 | 被誰 import |
 | :--- | :--- |
 | `@tailwindcss/vite` | Layer 的 `nuxt.config.ts`（載入 Layer config 當下就需要） |
-| `@nuxt/kit` | `modules/buildHook.ts`、`modules/echartModule.ts`、`modules/tappay.ts` |
+| `@nuxt/kit` | `modules/buildHook.ts`、`modules/echartModule.ts`、`modules/nonPageCsp.ts`、`modules/tappay.ts` |
+| `nitro` | `server/plugins/securityPlugin.ts`，以及 Nuxt 的伺服器建置 |
+| `giget`、`jiti` | 不被 import；Nuxt 用來下載與載入 `github:` 來源的 Layer |
 | `@tiptap/*` | `app/components/Camelot/RichTextEditor.vue` |
 | `date-fns` | 日期元件（`DateV2` / `DateRangeV2` / `TimeV2`）與相關 composables |
 | `change-case` | composables |
@@ -92,8 +102,10 @@ export default defineNuxtConfig({
 
 | 症狀 | 原因 | 解法 |
 | :--- | :--- | :--- |
-| `pnpm dev` 啟動即中止：`Cannot find module '@nuxt/kit'` | `modules/*.ts` 由 jiti 以 CJS `require.resolve('@nuxt/kit')` 載入。pnpm 嚴格 `node_modules` 不提升傳遞依賴，消費端未直接宣告時解析不到。 | 在消費端 `package.json` 明確加入 `@nuxt/kit`。 |
+| `pnpm dev` 啟動即中止：`Cannot find module '@nuxt/kit'` | `modules/*.ts` 直接 import `@nuxt/kit`。pnpm 嚴格 `node_modules` 不提升傳遞依賴，消費端未直接宣告時解析不到。 | 在消費端 `package.json` 明確加入 `@nuxt/kit`。 |
 | 某個頁面/元件首次渲染時才報 Cannot find module | Layer 依賴不隨 `extends` 安裝，缺的套件要到該元件被編譯時才觸發解析。 | 對照上方必裝清單補齊，別只裝報錯的那一個。 |
+| 建置中止：`NUXT_B5018` … needs the giget package | 消費端缺 `giget`。 | 安裝 `giget`。 |
+| 警告 `NUXT_B8023` … was loaded through jiti | 消費端沒有宣告 `jiti`，目前用的是別的套件帶進來的副本，隨時可能消失。 | 安裝 `jiti`。 |
 | Tailwind 樣式完全沒套用 | 消費端缺 `@tailwindcss/vite` 或 `tailwindcss`。 | 兩者都要裝。 |
 
 ---
@@ -164,12 +176,13 @@ export default defineNuxtConfig({
 | `googleFont` | 自動注入 Noto Sans TC Google Fonts（預設啟用） |
 | `buildHook` | 建置期 Hook |
 | `echartModule` | ECharts 整合 |
+| `nonPageCsp` | 把 `csp.directives` 提供給 `securityPlugin`，補在非頁面回應上 |
 
 ### Server（`server/`）
 
 | 項目 | 說明 |
 | :--- | :--- |
-| `plugins/securityPlugin` | CSP Headers、Nonce 注入、安全 HTTP 標頭 |
+| `plugins/securityPlugin` | CSP 以外的安全 HTTP 標頭，並替非頁面回應補上 CSP |
 | `api/version` | `GET /api/version` — 回傳應用程式版本號 |
 | `api/health` | `GET /api/health` — 健康檢查 |
 
@@ -184,6 +197,35 @@ export default defineNuxtConfig({
 Layer 定義了 `tappay`、`googlePay`、`googleFont`、`securityPlugin` 以及 `public.{version,env,replaceEndSplash}` 的預設值，由消費端以 `nuxt.config.ts` 或 `NUXT_*` 環境變數覆寫。
 
 完整環境變數表見 [環境變數 Wiki](.kn-project/wiki/environment.md)。
+
+### CSP 與 nonce
+
+CSP 由 Nuxt 內建的 `csp` 產生，Layer 只提供基底來源。消費端宣告同名指令時，來源會**追加**在基底之後：
+
+```ts
+export default defineNuxtConfig({
+  csp: {
+    directives: {
+      'connect-src': ['https://api.example.com'],
+      'form-action': ['https://pay.example.com'],
+    },
+  },
+})
+```
+
+從 Nuxt 4 版升級時的對照：
+
+| Nuxt 4 版 | 現在 |
+| :--- | :--- |
+| `runtimeConfig.securityPlugin.contentSecurityPolicy.connect: [...]` | `csp.directives['connect-src']: [...]`，其他鍵同理 |
+| `securityPlugin.useNonce: false`、`NUXT_SECURITY_PLUGIN_USE_NONCE` | `csp.nonce: false`（改用雜湊放行行內 script） |
+| `securityPlugin.enabled: false` 會連 CSP 一起關 | CSP 另以 `csp: false` 關閉 |
+| `event.context.security.nonce` | `useCspNonce()`，伺服器與瀏覽器都能取得 |
+
+- 指令在**建置時**固定，環境變數無法在執行期改變。
+- 不要寫 `csp: true`，它會整份取代 Layer 的基底來源。
+- nonce 只加在 Nuxt 輸出的 head 標籤（含 `useHead`）。寫在內文、`v-html` 或 `render:html` hook 的 `<script>` 會被瀏覽器擋下，需要時自行以 `useCspNonce()` 加上。
+- `nuxt generate` 與有快取的路由改用雜湊放行，不送 nonce，也不含 `strict-dynamic`：外部 script 的網域必須列進 `script-src`。靜態頁面以前沒有 CSP，現在會寫進 `<meta>`。
 
 ---
 
@@ -220,7 +262,7 @@ pnpm dev
 
 ### Drop Code（生產環境移除開發用程式碼）
 
-建置時可剔除 `console`、`debugger` 與標記為 `DEV:` 的程式碼（**不影響 `nuxt dev`**）。Client 端由 Oxc / Rolldown 的壓縮階段處理（`dropConsole` / `dropDebugger` / `dropLabels`），Nitro 端由 esbuild 的 `drop` 處理。
+建置時可剔除 `console`、`debugger` 與標記為 `DEV:` 的程式碼（**不影響 `nuxt dev`**）。Client 端由 Oxc / Rolldown 的壓縮階段處理（`dropConsole` / `dropDebugger` / `dropLabels`），`server/` 內的 `console` 由 Nitro 的 `replace` 換成空函式；套件輸出的伺服器錯誤會保留。`DEV:` 標籤只在頁面程式碼有效，`server/` 內請改用 `import.meta.dev`。
 
 ```js
 function example() {
@@ -230,7 +272,7 @@ function example() {
 ```
 
 ```bash
-pnpm generate --drop-code
+pnpm generate --drop-code=true
 ```
 
 參考 [ESBuild — Drop Labels](https://esbuild.github.io/api/#drop-labels)。

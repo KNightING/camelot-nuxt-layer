@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-#  前端（Nuxt 4，ssr: false）— 建置成靜態檔後交給 nginx 代管。
+#  前端（Nuxt 5，ssr: false）— 建置成靜態檔後交給 nginx 代管。
 #
 #   podman build -t spa-web:dev --build-arg APP_ENV=dev .
 #   podman run -it -d -p 5173:80 --name spa-web-dev --replace spa-web:dev
