@@ -56,3 +56,45 @@ export const createUseCookie = (defaults: CookieCodec) => (key: string, options?
     },
   }
 }
+
+type FetchLike = (request: string, options: Record<string, unknown>) => Promise<unknown>
+type FetchAddon = {
+  setup: (options: Record<string, unknown>) => ((asyncData: { status: Ref<string> }) => object) | undefined
+}
+
+export const defineUseFetchAddon = <T>(addon: T) => addon
+
+/**
+ * Nuxt `createUseFetch` 的測試替身：套用 addon 後立即送出請求，回傳可 await 的結果
+ *
+ * 只重現 addon 的合約（攔截器先整理成陣列、選項是複本），key、快取與 SSR 由實際 Nuxt 驗證
+ */
+export const createUseFetch = ({ addons }: { addons: FetchAddon[] }) => (url: string, callerOptions: Record<string, unknown>) => {
+  const options: Record<string, unknown> = { ...callerOptions }
+  for (const key of ['onRequest', 'onRequestError', 'onResponse', 'onResponseError']) options[key] = []
+  const extensions = addons.map(addon => addon.setup(options))
+
+  const data = ref<unknown>()
+  const error = ref<unknown>()
+  const status = ref('idle')
+  const refresh = async () => {
+    status.value = 'pending'
+    const transform = (options.transform ?? ((value: unknown) => value)) as (value: unknown) => unknown
+    try {
+      data.value = transform(await (options.$fetch as FetchLike)(url, options))
+      status.value = 'success'
+    }
+    catch (e) {
+      error.value = e
+      status.value = 'error'
+    }
+  }
+
+  const result = {
+    data,
+    error,
+    status,
+    refresh,
+  }
+  return Object.assign(result, ...extensions.map(extend => extend?.({ status })))
+}

@@ -26,6 +26,18 @@ export default defineConfig({
           from: nuxtStubsPath,
         },
         {
+          name: 'createUseFetch',
+          from: nuxtStubsPath,
+        },
+        {
+          name: 'defineUseFetchAddon',
+          from: nuxtStubsPath,
+        },
+        {
+          name: '$fetch',
+          from: 'ofetch',
+        },
+        {
           name: 'useAsyncData',
           from: nuxtStubsPath,
         },
