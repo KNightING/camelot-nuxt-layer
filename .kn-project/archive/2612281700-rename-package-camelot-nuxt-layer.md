@@ -5,7 +5,7 @@
 - Milestone: 5.0.0.0 / Base Branch: 5.0.0.0
 
 ## Summary
-套件名稱由 `camelot-nuxt3-layer` 改為 `camelot-nuxt-layer`，與 repo 一致。
+套件名稱由 `camelot-nuxt3-layer` 改為 `camelot-nuxt-layer`，與 repo 一致。`version` 由 `4.6.1.0` 改為 `5.0.0.0`。
 
 ## Cross-Repo Scope
 無（單一 repo）
@@ -20,7 +20,7 @@
 無
 
 ## Impact Files
-- `package.json`、`README.md`、`.kn-project/project.md` — 套件名稱
+- `package.json`、`README.md`、`.kn-project/project.md` — 套件名稱與版本
 
 ## Wiki Changes
 
