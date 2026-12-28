@@ -99,9 +99,8 @@ export default defineNuxtConfig({
 
   devtools: { enabled: false },
 
+  // 不要設定 baseURL：設定檔有值時，Nuxt 會忽略消費端的 NUXT_APP_BASE_URL
   app: {
-    baseURL: '/',
-
     head: {
       meta: [
         {
@@ -115,6 +114,11 @@ export default defineNuxtConfig({
   css: [
     join(currentDir, '/app/assets/css/tailwind.css'),
   ],
+
+  vue: {
+    // Nuxt 5 預設關閉；tiptap 的 NodeViewWrapper 以 Options API 的 inject 取得拖曳處理，關閉後拖曳編輯器圖片時沒有預覽圖，也不會選取該圖
+    optionsApi: true,
+  },
 
   runtimeConfig: {
     tappay: {

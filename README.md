@@ -227,6 +227,17 @@ export default defineNuxtConfig({
 - nonce 只加在 Nuxt 輸出的 head 標籤（含 `useHead`）。寫在內文、`v-html` 或 `render:html` hook 的 `<script>` 會被瀏覽器擋下，需要時自行以 `useCspNonce()` 加上。
 - `nuxt generate` 與有快取的路由改用雜湊放行，不送 nonce，也不含 `strict-dynamic`：外部 script 的網域必須列進 `script-src`。靜態頁面以前沒有 CSP，現在會寫進 `<meta>`。
 
+### 部署在子路徑
+
+Nuxt 5 在**建置時**固定 `app.baseURL`，啟動伺服器時才設 `NUXT_APP_BASE_URL` 不再有效：
+
+```bash
+NUXT_APP_BASE_URL=/prefix/ pnpm build
+```
+
+- 專案的 `nuxt.config.ts` 若已設 `app.baseURL`，環境變數會被忽略。
+- 要沿用啟動時設定，請開啟 `experimental.runtimeBaseURL`。
+
 ---
 
 ## 📚 文件導覽
