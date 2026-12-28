@@ -1,3 +1,4 @@
+import { $fetch } from 'ofetch'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 
@@ -27,4 +28,30 @@ export const useAsyncData = <T>(_key: string, handler: () => Promise<T>) => {
     data,
     error,
   })
+}
+
+type FetchLike = (request: string, options: Record<string, unknown>) => Promise<unknown>
+
+/** Nuxt `useFetch` 的測試替身：呼叫 refresh 才送出請求，key、快取與 SSR 由實際 Nuxt 驗證 */
+export const useFetch = (url: string, options: Record<string, unknown>) => {
+  const data = ref<unknown>()
+  const error = ref<unknown>()
+  const status = ref('idle')
+  const refresh = async () => {
+    status.value = 'pending'
+    try {
+      data.value = await ((options.$fetch ?? $fetch) as FetchLike)(url, options)
+      status.value = 'success'
+    }
+    catch (e) {
+      error.value = e
+      status.value = 'error'
+    }
+  }
+  return {
+    data,
+    error,
+    status,
+    refresh,
+  }
 }

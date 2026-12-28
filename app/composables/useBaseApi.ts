@@ -1,6 +1,6 @@
 import type { Dispatcher } from 'undici'
 import type { AnyServerRouteMethod, NuxtError, UseFetchOptions } from 'nuxt/app'
-import type { FetchContext, FetchResponse, FetchError, ResponseType } from 'ofetch'
+import type { $Fetch, FetchContext, FetchResponse, FetchError, ResponseType } from 'ofetch'
 import type { NitroFetchOptions } from 'nitropack/types'
 
 /**
@@ -43,6 +43,61 @@ const executeRefreshWithLock = async (handler: RefreshTokenHandler): Promise<boo
 
   _refreshPromiseMap.set(handler, promise)
   return promise
+}
+
+/** 內部訊號：token 已刷新，放棄這次回應並重送 */
+class TokenRefreshedSignal extends Error {}
+
+type FetchRequest = Parameters<$Fetch>[0]
+type FetchRequestOptions = NonNullable<Parameters<$Fetch>[1]>
+
+/**
+ * 選出 useFetch 原本會用的 $fetch
+ *
+ * 傳入自訂 $fetch 後 Nuxt 就不再自行判斷，故沿用相同條件：SSR 只有站內路徑才轉送使用者的 cookie，
+ * 外部網址不可轉送。
+ */
+const resolveBaseFetch = (request: FetchRequest, baseURL?: string) => {
+  const isInternal = typeof request === 'string' && request.startsWith('/') && (!baseURL || baseURL.startsWith('/'))
+  return import.meta.server && isInternal ? useRequestFetch() : $fetch
+}
+
+/**
+ * 包裝 useFetch 的 $fetch：需要刷新且刷新成功時重送，最多 maxRefreshRetry 次
+ *
+ * 判斷放在第一個 onResponse：ofetch 收到錯誤狀態時會先執行 onResponse 再執行 onResponseError，
+ * 在此拋出訊號，被放棄的那次回應就不會觸發其他攔截器；ignoreResponseError 模式也適用。
+ */
+const createRefreshingFetch = ({
+  customFetch, refreshTokenHandler, shouldRefreshToken = defaultShouldRefreshToken, maxRefreshRetry = 1,
+}: {
+  customFetch?: unknown
+  refreshTokenHandler: RefreshTokenHandler
+  shouldRefreshToken?: ShouldRefreshTokenFn
+  maxRefreshRetry?: number
+}) => (request: FetchRequest, fetchOptions: FetchRequestOptions = {}) => {
+  // Nuxt 的 $fetch 以路徑推導回應型別，此處路徑未知，收斂為 ofetch 的 $Fetch；執行期簽章相同
+  const baseFetch = (customFetch ?? resolveBaseFetch(request, fetchOptions.baseURL)) as $Fetch
+
+  const send = async (retryCount: number): Promise<unknown> => {
+    const refreshHook = async ({ response }: { response: FetchResponse<any> }) => {
+      if (retryCount >= maxRefreshRetry || !shouldRefreshToken(response)) return
+      if (await executeRefreshWithLock(refreshTokenHandler)) throw new TokenRefreshedSignal()
+    }
+
+    try {
+      return await baseFetch<unknown, ResponseType>(request, {
+        ...fetchOptions,
+        onResponse: [refreshHook, ...[fetchOptions.onResponse ?? []].flat()],
+      })
+    }
+    catch (error) {
+      if (!(error instanceof TokenRefreshedSignal)) throw error
+      return send(retryCount + 1)
+    }
+  }
+
+  return send(0)
 }
 
 export type Url = string | Ref<string> | (() => string)
@@ -170,15 +225,22 @@ const useApiFetch = <DataT>(
     }
   }
 
-  // 用來追蹤 useFetch 的 auto-retry 狀態
-  let _useFetchRetryCount = 0
-  const _maxRetry = options.maxRefreshRetry ?? 1
   const _shouldRefresh = options.shouldRefreshToken ?? defaultShouldRefreshToken
 
   const use = (coverOptions: ApiFetchOptions<DataT> = {}) => {
+    const customFetch = coverOptions.$fetch ?? options.$fetch
+    const refreshingFetch = options.autoRefreshToken && options.refreshTokenHandler
+      ? createRefreshingFetch({
+        customFetch,
+        refreshTokenHandler: options.refreshTokenHandler,
+        shouldRefreshToken: options.shouldRefreshToken,
+        maxRefreshRetry: options.maxRefreshRetry,
+      }) as typeof customFetch
+      : undefined
+
     // nuxt 4.6 的 useFetch 以泛型逐呼叫點推導路徑與 method；DataT 與 method 在此皆為執行期才定的值，
     // 推導會停在尚未求值的條件型別，故依序明列：回應、錯誤、路徑、method、baseURL、_ReqT、_ResT、DataT
-    const result = useFetch<DataT, NuxtError<unknown>, string & {}, AnyServerRouteMethod, string, string, DataT, DataT>(
+    return useFetch<DataT, NuxtError<unknown>, string & {}, AnyServerRouteMethod, string, string, DataT, DataT>(
       url,
       {
         ...options,
@@ -210,26 +272,6 @@ const useApiFetch = <DataT>(
           }
         },
         async onResponse(context: FetchContext<any, ResponseType> & { response: FetchResponse<DataT> }) {
-          // 自動 refresh token 機制 for useFetch (支援 ignoreResponseError 模式)
-          if (
-            options.autoRefreshToken
-            && options.refreshTokenHandler
-            && _shouldRefresh(context.response)
-            && _useFetchRetryCount < _maxRetry
-          ) {
-            _useFetchRetryCount++
-            const refreshed = await executeRefreshWithLock(options.refreshTokenHandler)
-            if (refreshed) {
-              // token 已刷新，在 nextTick 後自動 refresh useFetch
-              await nextTick()
-              result.refresh()
-              return
-            }
-          }
-
-          // refresh 成功後重新請求回來，重置 retry count
-          _useFetchRetryCount = 0
-
           if (options.onResponses) {
             for (const onResponse of options.onResponses) {
               await onResponse(context)
@@ -237,23 +279,6 @@ const useApiFetch = <DataT>(
           }
         },
         async onResponseError(context: FetchContext<any, ResponseType> & { response: FetchResponse<DataT> }) {
-          // 自動 refresh token 機制 for useFetch
-          if (
-            options.autoRefreshToken
-            && options.refreshTokenHandler
-            && _shouldRefresh(context.response)
-            && _useFetchRetryCount < _maxRetry
-          ) {
-            _useFetchRetryCount++
-            const refreshed = await executeRefreshWithLock(options.refreshTokenHandler)
-            if (refreshed) {
-              // token 已刷新，在 nextTick 後自動 refresh useFetch
-              await nextTick()
-              result.refresh()
-              return
-            }
-          }
-
           if (options.onResponseErrors) {
             for (const onResponseError of options.onResponseErrors) {
               await onResponseError(context)
@@ -261,9 +286,9 @@ const useApiFetch = <DataT>(
           }
         },
         ...coverOptions,
+        $fetch: refreshingFetch ?? customFetch,
       },
     )
-    return result
   }
 
   const useFetchBetter = (coverOptions: ApiFetchOptions<DataT> = {}) => {
