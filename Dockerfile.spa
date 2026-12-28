@@ -26,10 +26,9 @@ RUN npm install -g pnpm@${PNPM_VERSION}
 # 而 generate 內部本來就會做 prepare，不必補跑。
 # --trust-lockfile：跳過 pnpm 11 以 minimumReleaseAge 重新驗證每筆 lockfile 條目，
 # 否則剛發布未滿 24 小時的相依套件會讓建置中止。
-# .npmrc 與 pnpm-workspace.yaml 為必要檔案：前者設定 shamefully-hoist，缺少時
-# `vue` 不在 node_modules/vue，Rollup 無法從 unplugin-icons 的虛擬模組解析；
-# 後者承載 shamefullyHoist 與 allowBuilds。
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+# pnpm-workspace.yaml 為必要檔案：承載 allowBuilds 與 shamefullyHoist，缺少後者時
+# `vue` 不在 node_modules/vue，Rolldown 無法從 unplugin-icons 的虛擬模組解析。
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --ignore-scripts --trust-lockfile
 
 COPY . .
