@@ -27,16 +27,16 @@
 
 1. 觸發條件：開啟 `autoRefreshToken`、有提供 handler，且判斷函式成立；預設判斷是狀態碼 401。
 2. 同一個 handler 共用一把鎖，多個請求同時需要刷新時只呼叫一次 handler，其餘等待同一個結果。
-3. 刷新成功：useFetch 系列在 nextTick 後自動 refresh；`fetch()` 重新呼叫原請求。
+3. 刷新成功：重送原請求，伺服器端渲染時也適用。
 4. 刷新失敗或已達重試上限：照常走錯誤攔截器並把錯誤交給呼叫端。
 
 可自動回復的 401 在這裡就地刷新並重送，不會進入全域錯誤佇列；刷新也失敗的錯誤才交由 [useCamelotError](./useCamelotError.md) 提示。
 
 | 規則 | 說明 |
 | --- | --- |
-| useFetch 系列刷新成功 | 直接 refresh，本次回應不執行 `onResponses` 與 `onResponseErrors` |
+| useFetch 系列刷新成功 | 放棄這次回應並重送，本次回應不執行 `onResponses` 與 `onResponseErrors` |
 | `fetch()` 的攔截器 | 無論是否需要刷新，本次回應的攔截器都會先執行 |
-| 重試計數 | useFetch 系列在收到不需刷新的回應時歸零；`fetch()` 每次呼叫各自計數 |
+| 重試計數 | 每次請求各自計數，總請求數最多為 1 加上 `maxRefreshRetry` |
 | 重送的中止訊號 | `fetch()` 重送時不帶原本的 AbortSignal |
 | 相容忽略錯誤模式 | `ignoreResponseError` 開啟時同樣能觸發刷新 |
 
