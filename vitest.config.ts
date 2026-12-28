@@ -10,10 +10,10 @@ const nuxtStubsPath = fileURLToPath(new URL('./tests/nuxt-stubs.ts', import.meta
 export default defineConfig({
   plugins: [
     Unimport.vite({
-      // toRef 與 vue 同名，Nuxt 採用 vue 的版本
+      // toRef 等與 vue 同名、useFetch 與 Nuxt 同名，Nuxt 皆不採用 VueUse 的版本
       presets: ['vue', {
         package: '@vueuse/core',
-        ignore: ['toRef', 'toRefs', 'toValue'],
+        ignore: ['toRef', 'toRefs', 'toValue', 'useFetch'],
       }],
       dirs: ['./app/composables'],
       imports: [
@@ -24,6 +24,14 @@ export default defineConfig({
         {
           name: 'useAsyncData',
           from: nuxtStubsPath,
+        },
+        {
+          name: 'useFetch',
+          from: nuxtStubsPath,
+        },
+        {
+          name: '$fetch',
+          from: 'ofetch',
         },
       ],
     }),
