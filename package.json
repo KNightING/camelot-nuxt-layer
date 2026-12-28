@@ -1,5 +1,5 @@
 {
-  "name": "camelot-nuxt3-layer",
+  "name": "camelot-nuxt-layer",
   "type": "module",
   "version": "4.6.1.0",
   "main": "./nuxt.config.ts",

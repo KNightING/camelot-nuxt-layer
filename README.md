@@ -2,7 +2,7 @@
 
 以 **Nuxt 5 Layer** 形式封裝的 UI 元件函式庫，為多個專案提供統一的 UI 元件系統（Camelot UI）、Composables、狀態管理（Pinia）、多語系（i18n）與樣式核心（Tailwind CSS v4）。
 
-> 套件名稱 `camelot-nuxt3-layer`。**版本、依賴版本一律以 [`package.json`](./package.json) 為準**，本文件不重複標示版本號。
+> 套件名稱 `camelot-nuxt-layer`。**版本、依賴版本一律以 [`package.json`](./package.json) 為準**，本文件不重複標示版本號。
 
 ## 🚀 技術棧
 
