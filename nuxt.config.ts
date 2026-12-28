@@ -45,6 +45,31 @@ function getArgvBoolean(key: string, defaultValue = false): boolean {
 
 const dropCode = getArgvBoolean('--drop-code')
 
+// Oxc 移除 console 的行為屬於壓縮（Compress）階段
+const rolldownOptions = {
+  output: {
+    minify: {
+      compress: {
+        dropConsole: dropCode,
+        // Oxc 預設就會移除 debugger，通常不需額外設定
+        dropDebugger: dropCode,
+
+        dropLabels: dropCode
+          ? ['DEV']
+          : [],
+      },
+    },
+  },
+}
+
+const CONSOLE_METHODS = ['log', 'info', 'debug', 'warn', 'error', 'trace', 'table', 'dir'] as const
+
+/** `server/` 內的 console 換成空函式；套件的保留，否則正式環境看不到伺服器錯誤 */
+const serverConsoleReplace = Object.fromEntries(CONSOLE_METHODS.map(method => [
+  `console.${method}`,
+  (id: string) => id.includes('/node_modules/') ? `console.${method}` : '(() => {})',
+]))
+
 const currentDir = dirname(fileURLToPath(import.meta.url))
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -104,22 +129,8 @@ export default defineNuxtConfig({
 
     securityPlugin: {
       enabled: true,
-      useNonce: true,
-      contentSecurityPolicy: {
-        connect: [],
-        font: [],
-        frame: [],
-        img: [],
-        manifest: [],
-        media: [],
-        object: [],
-        script: [],
-        style: [],
-        worker: [],
-        frameAncestors: [],
-        formAction: [],
-        baseUri: [],
-      },
+      // 建置時由 modules/nonPageCsp.ts 依下方 csp 產生，不需手動設定
+      nonPageCsp: '',
       // 每項瀏覽器功能一個來源陣列：空陣列為全關，['self'] 為只開放本站；可自行增加其他功能名稱
       permissionsPolicy: {
         camera: [],
@@ -142,13 +153,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-04-09',
 
   nitro: {
-    esbuild: {
-      options: {
-        drop: dropCode
-          ? ['console']
-          : [],
-      },
-    },
+    replace: dropCode ? serverConsoleReplace : {},
   },
 
   vite: {
@@ -164,32 +169,50 @@ export default defineNuxtConfig({
     ],
 
     build: {
-      // 1. 確保啟用 Oxc 壓縮
+      // 確保啟用 Oxc 壓縮
       minify: 'oxc',
-
-      // 2. Oxc / Rolldown 的具體配置
-      rolldownOptions: {
-        // 【移轉 drop: ['console']】
-        // Oxc 的移除 console 行為屬於 "壓縮 (Compress)" 階段
-        output: {
-          minify: {
-            compress: {
-              // 對應 esbuild 的 drop: ['console']
-              dropConsole: dropCode,
-              // Oxc 預設就會移除 debugger，通常不需額外設定
-              dropDebugger: dropCode,
-
-              dropLabels: dropCode
-                ? ['DEV']
-                : [],
-            },
-          },
-        },
-      },
     },
+
+    // 只設在瀏覽器與 SSR 兩個建置；設在共用的 build 會連 Nitro 也套用，連帶刪掉它輸出伺服器錯誤的 console.error
+    $client: { build: { rolldownOptions } },
+    $server: { build: { rolldownOptions } },
 
     optimizeDeps: {
       exclude: isMac ? ['fsevents'] : [],
+    },
+  },
+
+  typescript: {
+    tsConfig: {
+      compilerOptions: {
+        // unplugin-icons 的模組只在 Nuxt 3、4 自動加入 ~icons/* 的型別
+        types: ['unplugin-icons/types/vue'],
+      },
+    },
+  },
+
+  // 消費端宣告同名指令時，來源會追加在這份清單之後
+  csp: {
+    directives: {
+      'default-src': ['\'self\''],
+      'font-src': ['\'self\'', 'data:', 'https://fonts.gstatic.com/', 'http://fonts.gstatic.com/'],
+      'frame-src': ['\'self\'', '\'unsafe-inline\''],
+      'frame-ancestors': ['\'self\''],
+      'media-src': ['\'self\''],
+      'object-src': ['\'self\''],
+      'manifest-src': ['\'self\''],
+      'worker-src': ['\'self\'', '\'unsafe-inline\'', 'blob:'],
+      // wasm-unsafe-eval 只在 script-src 有效，頁面與 worker 都由此放行；只允許編譯 WASM，不放行 JavaScript 的 eval
+      // nonce 由 Nuxt 逐次請求加入
+      'script-src': ['\'self\'', '\'unsafe-inline\'', '\'wasm-unsafe-eval\'', '\'strict-dynamic\''],
+      'style-src': ['\'self\'', 'https://fonts.googleapis.com', '\'unsafe-inline\''],
+      // Nuxt 預設會另外送這條；style-src 已含 unsafe-inline，不需重複
+      'style-src-attr': false,
+      'img-src': ['\'self\'', 'data:'],
+      'connect-src': ['\'self\''],
+      // form-action 與 base-uri 不會回落到 default-src，須明確設定
+      'form-action': ['\'self\''],
+      'base-uri': ['\'self\''],
     },
   },
 

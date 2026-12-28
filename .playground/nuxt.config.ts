@@ -29,6 +29,8 @@ export default defineNuxtConfig({
 
   compatibilityDate: '2024-11-16',
 
+  csp: false,
+
   eslint: {
     config: {
       // Use the generated ESLint config for lint root project as well

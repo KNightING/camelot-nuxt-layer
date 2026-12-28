@@ -1,7 +1,5 @@
-import type { Dispatcher } from 'undici'
-import type { AnyServerRouteMethod, NuxtError, UseFetchOptions } from 'nuxt/app'
+import type { AnyServerRouteMethod, FetchOptions, NuxtError, UseFetchOptions } from 'nuxt/app'
 import type { FetchContext, FetchResponse, FetchError, ResponseType } from 'ofetch'
-import type { NitroFetchOptions } from 'nitropack/types'
 
 /**
  * refresh token handler 回傳 true 代表刷新成功，false 代表刷新失敗（例如 refresh token 也過期了）
@@ -315,7 +313,7 @@ const useApiFetch = <DataT>(
   })
 
   const _doFetch = (
-    coverOptions: NitroFetchOptions<any> = {},
+    coverOptions: FetchOptions = {},
     _refreshSignal?: { needed: boolean },
     abortSignal?: AbortSignal,
   ): Promise<DataT> => {
@@ -343,7 +341,7 @@ const useApiFetch = <DataT>(
     const cacheOption = toValue(options.cache)
     // 2. dispatcher 在 useFetch 型別下是逐屬性可為 ref 的 ComputedOptions 包裝，
     //    toValue 只拆頂層，無法拆到內層；實際傳入的一律是 undici Dispatcher 實例。
-    const dispatcherOption = toValue(options.dispatcher) as Dispatcher | undefined
+    const dispatcherOption = toValue(options.dispatcher) as FetchOptions['dispatcher']
 
     return $fetch<DataT>(realUrl as string,
       {
@@ -432,7 +430,7 @@ const useApiFetch = <DataT>(
       }) as Promise<DataT>
   }
 
-  const fetch = async (coverOptions: NitroFetchOptions<any> = {}, _retryCount = 0, abortSignal?: AbortSignal): Promise<DataT> => {
+  const fetch = async (coverOptions: FetchOptions = {}, _retryCount = 0, abortSignal?: AbortSignal): Promise<DataT> => {
     const maxRetry = options.maxRefreshRetry ?? 1
     const refreshSignal = { needed: false }
 

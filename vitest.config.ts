@@ -6,7 +6,7 @@ import Unimport from 'unimport/unplugin'
 const nuxtStubsPath = fileURLToPath(new URL('./tests/nuxt-stubs.ts', import.meta.url)).replaceAll('\\', '/')
 
 // composables 依賴 Nuxt 自動匯入；測試以 unimport 重建同一組匯入，
-// Nuxt 執行期 API（useState、useAsyncData）改由輕量替身提供，不啟動 Nuxt。
+// Nuxt 執行期 API（useState、useAsyncData、createUseCookie）改由輕量替身提供，不啟動 Nuxt。
 export default defineConfig({
   plugins: [
     Unimport.vite({
@@ -19,6 +19,10 @@ export default defineConfig({
       imports: [
         {
           name: 'useState',
+          from: nuxtStubsPath,
+        },
+        {
+          name: 'createUseCookie',
           from: nuxtStubsPath,
         },
         {

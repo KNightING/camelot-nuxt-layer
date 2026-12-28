@@ -28,3 +28,31 @@ export const useAsyncData = <T>(_key: string, handler: () => Promise<T>) => {
     error,
   })
 }
+
+type CookieCodec = {
+  decode: (raw: string) => unknown
+  encode: (value: unknown) => string
+}
+
+/** 瀏覽器 cookie 的替身，存放編碼後的原始字串 */
+export const cookieJar = new Map<string, string>()
+
+/** Nuxt `createUseCookie` 的測試替身：單次呼叫的選項優先於預設；空值刪除 cookie，不經過編碼 */
+export const createUseCookie = (defaults: CookieCodec) => (key: string, options?: Partial<CookieCodec>) => {
+  const {
+    decode, encode,
+  } = {
+    ...defaults,
+    ...options,
+  }
+  return {
+    get value() {
+      const raw = cookieJar.get(key)
+      return raw === undefined ? undefined : decode(raw)
+    },
+    set value(value) {
+      if (value === undefined || value === null) cookieJar.delete(key)
+      else cookieJar.set(key, encode(value))
+    },
+  }
+}
