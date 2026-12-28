@@ -22,7 +22,7 @@ Nuxt 4 寫入的 cookie 仍可讀回；安全標頭的內容與升級前相同�
 - **[cookie]** `useCookieProxy` 以 `createUseCookie` 提供 JSON 編解碼。看起來像 JSON 的字串改為加引號儲存，讀回仍是字串。
 - **[fast-check]** 新增為開發依賴，以屬性測試驗證 cookie 寫入後讀回相同。
 - **[版本釘死]** `nuxt`、`@nuxt/kit`、`nitro` 不用 `^`。
-- **[另案]** `useBaseApi` 改用 `createUseFetch`。
+- **[另案]** `useBaseApi` 改用 `createUseFetch`，見 `2612281530-use-base-api-create-use-fetch`。
 
 ## Acceptance Results
 - A1 指令：全部 exit 0，測試不少於基準／74 項 → install、lint、typecheck、test、build、generate 皆 0，測試 92 項，通過

@@ -10,7 +10,7 @@
 
 1. 各方法把呼叫時的選項淺層覆蓋在 baseOptions 上，同名欄位以呼叫時為準。
 2. 未指定時補上預設：JSON 內容型別、不使用快取、加上安全標頭。
-3. refresh 相關設定與 transDateKeys 在建立請求物件時就固定，之後取用方式共用同一份。
+3. useFetch 系列的 coverOptions 再覆蓋一層，可使用全部選項；`fetch()` 的覆寫只接受 $fetch 選項。
 
 來源：1. [useBaseApi.ts](../../../../app/composables/useBaseApi.ts)
 
@@ -27,17 +27,17 @@
 
 1. 觸發條件：開啟 `autoRefreshToken`、有提供 handler，且判斷函式成立；預設判斷是狀態碼 401。
 2. 同一個 handler 共用一把鎖，多個請求同時需要刷新時只呼叫一次 handler，其餘等待同一個結果。
-3. 刷新成功：useFetch 系列在 nextTick 後自動 refresh；`fetch()` 重新呼叫原請求。
+3. 刷新成功：放棄這次回應並重送原請求，伺服器端渲染時也適用。
 4. 刷新失敗或已達重試上限：照常走錯誤攔截器並把錯誤交給呼叫端。
 
 可自動回復的 401 在這裡就地刷新並重送，不會進入全域錯誤佇列；刷新也失敗的錯誤才交由 [useCamelotError](./useCamelotError.md) 提示。
 
 | 規則 | 說明 |
 | --- | --- |
-| useFetch 系列刷新成功 | 直接 refresh，本次回應不執行 `onResponses` 與 `onResponseErrors` |
-| `fetch()` 的攔截器 | 無論是否需要刷新，本次回應的攔截器都會先執行 |
-| 重試計數 | useFetch 系列在收到不需刷新的回應時歸零；`fetch()` 每次呼叫各自計數 |
-| 重送的中止訊號 | `fetch()` 重送時不帶原本的 AbortSignal |
+| 取用方式 | useFetch 系列與 `fetch()` 行為相同 |
+| 攔截器 | 被放棄的回應不執行 `onResponses` 與 `onResponseErrors`，只有最後一次回應會執行 |
+| 重試計數 | 每次請求各自計數，總請求數最多為 1 加上 `maxRefreshRetry` |
+| 中止訊號 | 重送沿用原本的 AbortSignal，中止後不會再送出 |
 | 相容忽略錯誤模式 | `ignoreResponseError` 開啟時同樣能觸發刷新 |
 
 來源：1. [useBaseApi.ts](../../../../app/composables/useBaseApi.ts)
@@ -53,6 +53,8 @@
 ### 快取
 
 `cachePolicy` 為 cache 時，useFetch 系列先以 useNuxtData 依 key 取已有資料，有資料就不重新請求；需要自行設定 key。
+
+為 none 時沿用 Nuxt 預設：伺服器端渲染取得的資料在 hydration 直接使用，之後每次都重新請求。
 
 來源：1. [useBaseApi.ts](../../../../app/composables/useBaseApi.ts)
 
@@ -127,6 +129,7 @@ enum ContentType { Json, MultiPartFormData }
 | `useBasicTokenRequest(account, pwd)` | 產生加上 Basic 授權標頭的請求攔截器；任一值為空時不加 |
 | `useBearerTokenRequest(token)` | 產生加上 Bearer 授權標頭的請求攔截器；token 為空時不加 |
 | `secureHeaderRequest` | 加上安全標頭的請求攔截器 |
+| `useApiBaseFetch` | 支援上述選項的 useFetch，由 createUseFetch 建立；useBaseApi 的底層，一般不需直接使用 |
 | `BaseApi` | 類別，建構子接收 baseOptions，`api` 屬性即 useBaseApi 的結果 |
 | `ContentType` | 列舉：Json、MultiPartFormData |
 | `RefreshTokenHandler`、`ShouldRefreshTokenFn` | refresh token 相關函式型別 |
